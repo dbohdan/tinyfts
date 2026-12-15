@@ -14,9 +14,9 @@
 #
 #   (1)  All identifiers in the global namespace begin with "wapp"
 #
-#   (2)  Indentifiers intended for internal use only begin with "wappInt"
+#   (2)  Identifiers intended for internal use only begin with "wappInt"
 #
-package require Tcl 8.6 9
+if {$::tcl_version < 8.6} {package require Tcl 8.6}
 
 # Add text to the end of the HTTP reply.  No interpretation or transformation
 # of the text is performs.  The argument should be enclosed within {...}
@@ -92,51 +92,51 @@ if {$tcl_version>=8.7} {
     dict append wapp .reply [subst -novariables -nocommand $txt]
   }
   proc wappInt-enc {all mode nu1 txt} {
-    return [uplevel 2 "wappInt-enc-$mode \"$txt\""]
+    return [uplevel 2 "wapp-escape-$mode \"$txt\""]
   }
 } else {
   proc wapp-subst {txt} {
     global wapp
     regsub -all {%(html|url|qp|string|unsafe){1,1}?(|%)\((.+)\)\2} $txt \
-           {[wappInt-enc-\1 "\3"]} txt
+           {[wapp-escape-\1 "\3"]} txt
     dict append wapp .reply [uplevel 1 [list subst -novariables $txt]]
   }
   proc wapp-trim {txt} {
     global wapp
     regsub -all {\n\s+} [string trim $txt] \n txt
     regsub -all {%(html|url|qp|string|unsafe){1,1}?(|%)\((.+)\)\2} $txt \
-           {[wappInt-enc-\1 "\3"]} txt
+           {[wapp-escape-\1 "\3"]} txt
     dict append wapp .reply [uplevel 1 [list subst -novariables $txt]]
   }
 }
 
-# There must be a wappInt-enc-NAME routine for each possible substitution
+# There must be a wapp-escape-NAME routine for each possible substitution
 # in wapp-subst.  Thus there are routines for "html", "url", "qp", and "unsafe".
 #
-#    wappInt-enc-html           Escape text so that it is safe to use in the
+#    wapp-escape-html           Escape text so that it is safe to use in the
 #                               body of an HTML document.
 #
-#    wappInt-enc-url            Escape text so that it is safe to pass as an
+#    wapp-escape-url            Escape text so that it is safe to pass as an
 #                               argument to href= and src= attributes in HTML.
 #
-#    wappInt-enc-qp             Escape text so that it is safe to use as the
+#    wapp-escape-qp             Escape text so that it is safe to use as the
 #                               value of a query parameter in a URL or in
 #                               post data or in a cookie.
 #
-#    wappInt-enc-string         Escape ", ', \, and < for using inside of a
+#    wapp-escape-string         Escape ", ', \, and < for using inside of a
 #                               javascript string literal.  The < character
 #                               is escaped to prevent "</script>" from causing
 #                               problems in embedded javascript.
 #
-#    wappInt-enc-unsafe         Perform no encoding at all.  Unsafe.
+#    wapp-escape-unsafe         Perform no encoding at all.  Unsafe.
 #
-proc wappInt-enc-html {txt} {
+proc wapp-escape-html {txt} {
   return [string map {& &amp; < &lt; > &gt; \" &quot; \\ &#92;} $txt]
 }
-proc wappInt-enc-unsafe {txt} {
+proc wapp-escape-unsafe {txt} {
   return $txt
 }
-proc wappInt-enc-url {s} {
+proc wapp-escape-url {s} {
   if {[regsub -all {[^-{}\\@~?=#_.:/a-zA-Z0-9]} $s {[wappInt-%HHchar {&}]} s]} {
     set s [subst -novar -noback $s]
   }
@@ -145,7 +145,7 @@ proc wappInt-enc-url {s} {
   }
   return $s
 }
-proc wappInt-enc-qp {s} {
+proc wapp-escape-qp {s} {
   if {[regsub -all {[^-{}\\_.a-zA-Z0-9]} $s {[wappInt-%HHchar {&}]} s]} {
     set s [subst -novar -noback $s]
   }
@@ -154,7 +154,7 @@ proc wappInt-enc-qp {s} {
   }
   return $s
 }
-proc wappInt-enc-string {s} {
+proc wapp-escape-string {s} {
   return [string map {\\ \\\\ \" \\\" ' \\' < \\u003c \n \\n \r \\r
   	     \f \\f \t \\t \x01 \\u0001 \x02 \\u0002 \x03 \\u0003
   	     \x04 \\u0004 \x05 \\u0005 \x06 \\u0006 \x07 \\u0007
@@ -165,7 +165,20 @@ proc wappInt-enc-string {s} {
   	     \x1d \\u001d \x1e \\u001e \x1f \\u001f} $s]
 }
 
-# This is a helper routine for wappInt-enc-url and wappInt-enc-qp.  It returns
+# Configure whether wapp will automatically convert text/* output to
+# UTF-8, defaulting to on for historical compatibility. This is
+# conversion is known to be faulty with certain inputs so should be
+# disabled if the client can guaranty that their output data are valid
+# UTF-8.
+#
+# Pass a value of 1 to enable, 0 to disable.
+#
+proc wapp-encode-text-as-utf8 {{yes 1}} {
+  global wapp
+  dict set wapp .text-to-utf8 $yes
+}
+
+# This is a helper routine for wapp-escape-url and wapp-escape-qp.  It returns
 # an appropriate %HH encoding for the single character c.  If c is a unicode
 # character, then this routine might return multiple bytes:  %HH%HH%HH
 #
@@ -245,9 +258,10 @@ proc wapp-cache-control {x} {
 
 # Redirect to a different web page
 #
-proc wapp-redirect {uri} {
+proc wapp-redirect {uri {code {303 Redirect}}} {
   wapp-reset
-  wapp-reply-code {303 Redirect}
+  wapp-trim {Redirect to %html($uri)}
+  wapp-reply-code $code
   wapp-reply-extra Location $uri
 }
 
@@ -288,7 +302,7 @@ proc wapp-param-list {{glob {*}}} {
 # As a consequence of this restriction, URLs for sites generated by Wapp
 # that contain query parameters will not work as URLs found in other
 # websites.  You cannot create a link from a second website into a Wapp
-# website if the link contains query planner, by default.
+# website if the link contains a query string, by default.
 #
 # Of course, it is sometimes desirable to allow query parameters on external
 # links.  For URLs for which this is safe, the application should invoke
@@ -534,7 +548,8 @@ proc wappInt-parse-header {chan} {
   set split_uri [split $uri ?]
   set uri0 [lindex $split_uri 0]
   if {![regexp {^/[-.a-z0-9_/]*$} $uri0]} {
-    error "invalid request uri: \"$uri0\""
+    regsub -all {[-.a-z0-9_/]+} $uri0 {} bad
+    error "disallowed character(s) \"$bad\" in request uri: \"$uri0\""
   }
   dict set W PATH_INFO $uri0
   set uri1 [lindex $split_uri 1]
@@ -590,15 +605,15 @@ proc wappInt-decode-query-params {} {
         }
       }
     } elseif {[string match multipart/form-data* $ctype]} {
-      regexp {^(.*?)\r\n(.*)$} [dict get $wapp CONTENT] all divider body
+      regexp {^(.*?)\n(.*)$} [dict get $wapp CONTENT] all divider body
       set ndiv [string length $divider]
       while {[string length $body]} {
         set idx [string first $divider $body]
         set unit [string range $body 0 [expr {$idx-3}]]
         set body [string range $body [expr {$idx+$ndiv+2}] end]
-        if {[regexp {^Content-Disposition: form-data; (.*?)\r\n\r\n(.*)$} \
+        if {[regexp {^Content-Disposition: form-data; (.*?)\n\r?\n(.*)$} \
              $unit unit hdr content]} {
-          if {[regexp {name="(.*)"; filename="(.*)"\r\nContent-Type: (.*?)$}\
+          if {[regexp {name="(.*)"; filename="(.*)"\r?\nContent-Type: (.*?)$}\
                 $hdr hr name filename mimetype]
               && [regexp {^[a-z][a-z0-9]*$} $name]} {
             dict set wapp $name.filename \
@@ -613,6 +628,15 @@ proc wappInt-decode-query-params {} {
       }
     }
   }
+}
+
+proc wappInt-mimetype-text {m} {
+  switch -glob -- $m {
+    text/*           -
+    application/json -
+    image/svg        {return 1}
+  }
+  return 0
 }
 
 # Invoke application-supplied methods to generate a reply to
@@ -652,6 +676,7 @@ proc wappInt-handle-request-unsafe {chan} {
   dict set wapp .mimetype {text/html; charset=utf-8}
   dict set wapp .reply-code {200 Ok}
   dict set wapp .csp {default-src 'self'}
+  dict set wapp .text-to-utf8 1
 
   # Set up additional CGI environment values
   #
@@ -730,11 +755,14 @@ proc wappInt-handle-request-unsafe {chan} {
       puts "ERROR: $::errorInfo"
     }
     wapp-reset
-    wapp-reply-code "500 Internal Server Error"
-    wapp-mimetype text/html
-    wapp-trim {
-      <h1>Wapp Application Error</h1>
-      <pre>%html($::errorInfo)</pre>
+    if {[info command wapp-crash-handler]==""
+        || [catch wapp-crash-handler]} {
+      wapp-reply-code "500 Internal Server Error"
+      wapp-mimetype text/html
+      wapp-trim {
+        <h1>Wapp Application Error</h1>
+        <pre>%html($::errorInfo)</pre>
+      }
     }
     dict unset wapp .new-cookies
   }
@@ -761,7 +789,9 @@ proc wappInt-handle-request-unsafe {chan} {
     }
   }
   if {[dict exists $wapp .csp]} {
-    puts $chan "Content-Security-Policy: [dict get $wapp .csp]\r"
+    set csp [dict get $wapp .csp]
+    regsub {\n} [string trim $csp] { } csp
+    puts $chan "Content-Security-Policy: $csp\r"
   }
   set mimetype [dict get $wapp .mimetype]
   puts $chan "Content-Type: $mimetype\r"
@@ -771,14 +801,17 @@ proc wappInt-handle-request-unsafe {chan} {
         if {$val==""} {
           puts $chan "Set-Cookie: $nm=; HttpOnly; Path=/; Max-Age=1\r"
         } else {
-          set val [wappInt-enc-url $val]
+          set val [wapp-escape-url $val]
           puts $chan "Set-Cookie: $nm=$val; HttpOnly; Path=/\r"
         }
       }
     }
   }
-  if {[string match text/* $mimetype]} {
-    set reply [encoding convertto utf-8 [dict get $wapp .reply]]
+  if {[wappInt-mimetype-text $mimetype]} {
+    set reply [dict get $wapp .reply]
+    if {1 eq [dict get $wapp .text-to-utf8]} {
+      set reply [encoding convertto utf-8 $reply]
+    }
     if {[regexp {\ygzip\y} [wapp-param HTTP_ACCEPT_ENCODING]]} {
       catch {wappInt-gzip-reply reply chan}
     }

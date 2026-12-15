@@ -1,7 +1,7 @@
 #! /usr/bin/env tclsh
 # tinyfts: a very small standalone full-text search HTTP server.
 # ==============================================================================
-# Copyright (c) 2019-2022, 2024-2025 D. Bohdan
+# Copyright (c) 2019-2022, 2024-2026 D. Bohdan
 # and contributors listed in AUTHORS
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -231,7 +231,7 @@ proc view::html::header pageTitle {
         set documentTitle "$pageTitle | $documentTitle"
     }
 
-    set map [list \$documentTitle [wappInt-enc-html $documentTitle]]
+    set map [list \$documentTitle [wapp-escape-html $documentTitle]]
     wapp-unsafe [string map $map [config::get header]]
 }
 
@@ -337,6 +337,7 @@ proc view::html::results {query startMatch endMatch results counter} {
 }
 
 proc view::json::error {code message} {
+    wapp-encode-text-as-utf8 0
     wapp-mimetype application/json
     wapp-reply-code $code
 
@@ -345,6 +346,7 @@ proc view::json::error {code message} {
 
 
 proc view::json::results {query startMatch endMatch results} {
+    wapp-encode-text-as-utf8 0
     wapp-mimetype application/json
 
     wapp \{\n
