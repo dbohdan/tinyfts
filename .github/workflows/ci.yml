@@ -1,15 +1,36 @@
 name: CI
 on: [push]
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    container:
+      image: debian:13
+      env:
+        LANG: en_US.UTF-8
+        LANGUAGE: en_US:en
+        LC_ALL: en_US.UTF-8
+
     steps:
+    - name: Configure machine
+      run: |
+        apt-get update
+        apt-get install -y locales
+
+        rm -r /var/lib/apt/lists/*
+        sed -i 's/^# \(en_US\.UTF-8 UTF-8\)/\1/' /etc/locale.gen
+        dpkg-reconfigure --frontend=noninteractive locales
+
     - name: Install dependencies
-      run: sudo apt-get install -y libsqlite3-tcl sqlite3 tcl tcllib tdom
+      run: |
+        apt-get update
+        apt-get install -y file libsqlite3-tcl make procps sqlite3 tcl tcllib tdom
+
     - name: Checkout
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
+
     - name: Build
       run: make tinyfts
+
     - name: Run tests
       run: make test
-    
