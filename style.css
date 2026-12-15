@@ -1,0 +1,148 @@
+/* tinyfts default stylesheet.
+ * Modeled after Tacit, <https://github.com/yegor256/tacit>.
+ */
+
+:root {
+  --bg: #fff;
+  --fg: #222;
+  --heading: #000;
+  --rule: #555;
+  --accent: #288;
+  --accent-hover: #133;
+  --on-accent: #fff;
+  --on-accent-hover: #eee;
+
+  --font: system-ui, sans-serif;
+  --leading: 1.65;
+  --bold: 600;
+  --gap: 1.65rem; /* Space below blocks: one line of text. */
+  --page-width: 50rem;
+  --page-padding: 2rem;
+  --section-padding: 2.4rem;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --page-padding: 1rem 0;
+    --section-padding: 1rem;
+  }
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 112.5%; /* 18px at the default browser setting. */
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  line-height: var(--leading);
+  margin: 0 auto;
+  max-width: var(--page-width);
+  overflow-wrap: break-word;
+  padding: var(--page-padding);
+}
+
+/* Page sections */
+
+header,
+footer {
+  padding: var(--section-padding);
+}
+
+footer {
+  padding-bottom: 0;
+  text-align: center;
+}
+
+main {
+  padding: 0 .5rem;
+}
+
+/* Text */
+
+h1 {
+  color: var(--heading);
+  font-size: 2rem;
+  font-weight: var(--bold);
+  line-height: 1.2;
+  margin: 4rem 0 1rem;
+  text-align: center;
+}
+
+p,
+form,
+ol {
+  margin-bottom: var(--gap);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+dt,
+strong,
+.next-page {
+  font-weight: var(--bold);
+}
+
+/* Search form */
+
+input {
+  accent-color: var(--accent);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  color: var(--fg);
+  font: inherit;
+  margin: 0 .2rem 1rem 0;
+  max-width: 100%;
+  padding: .3rem .35rem;
+}
+
+input[type="submit"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+  font-weight: var(--bold);
+  padding-inline: 1.3rem;
+}
+
+input[type="submit"]:hover {
+  accent-color: var(--accent-hover);
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--on-accent-hover);
+}
+
+/* Search results */
+
+ol {
+  margin-left: 1.75rem;
+}
+
+dl {
+  border-bottom: 1px solid var(--rule);
+}
+
+dt,
+dd {
+  padding: 0 1rem;
+}
+
+dd {
+  padding-bottom: .25rem;
+}

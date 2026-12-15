@@ -1,2 +1,4 @@
+/attic/
 /tinyfts
-/vendor/tacit/tacit.css.tcl
+*.css.tcl
+*.sw*

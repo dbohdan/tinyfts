@@ -160,4 +160,3 @@ correct client IP address detection, which rate limiting depends on.
 
 MIT.
 [Wapp](https://wapp.tcl-lang.org/) is copyright (c) 2017-2026 D. Richard Hipp and is distributed under the Simplified BSD License.
-[Tacit](https://github.com/yegor256/tacit) is copyright (c) 2015-2020 Yegor Bugayenko and is distributed under the MIT license.

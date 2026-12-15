@@ -3,15 +3,15 @@ TCLSH ?= tclsh
 test: tinyfts
 	$(TCLSH) tests/tests.tcl
 
-tinyfts: GNUmakefile tools/titlecat tools/wrap tinyfts-dev.tcl vendor/tacit/tacit.css.tcl vendor/wapp/wapp.tcl
+tinyfts: GNUmakefile tools/titlecat tools/wrap tinyfts-dev.tcl style.css.tcl vendor/wapp/wapp.tcl
 	printf '#! /usr/bin/env tclsh\n# tinyfts single-file bundle.\n' > $@
-	$(TCLSH) tools/titlecat vendor/tacit/tacit.css.tcl vendor/wapp/wapp.tcl tinyfts-dev.tcl >> $@
+	$(TCLSH) tools/titlecat style.css.tcl vendor/wapp/wapp.tcl tinyfts-dev.tcl >> $@
 	chmod +x $@
 
-vendor/tacit/tacit.css.tcl: vendor/tacit/tacit.css GNUmakefile tools/wrap
+style.css.tcl: style.css GNUmakefile tools/wrap
 	$(TCLSH) tools/wrap $< :: 'dict set state css' > $@
 
 clean:
-	-rm tinyfts vendor/tacit/tacit.css.tcl
+	-rm tinyfts style.css.tcl
 
 .PHONY: clean test
