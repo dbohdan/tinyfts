@@ -21,7 +21,7 @@ A very small standalone full-text search HTTP/SCGI server.
 
 ### Server
 
-- Tcl 8.6
+- Tcl 8.6 or 9
 - tclsqlite3 with [FTS5](https://sqlite.org/fts5.html)
 
 ### Building, tools, and tests
