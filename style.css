@@ -5,10 +5,10 @@
 :root {
   --bg: #fff;
   --fg: #222;
-  --heading: #000;
+  --heading: #222;
   --rule: #555;
-  --accent: #288;
-  --accent-hover: #133;
+  --accent: #269;
+  --accent-hover: #358;
   --on-accent: #fff;
   --on-accent-hover: #eee;
 
@@ -19,6 +19,23 @@
   --page-width: 50rem;
   --page-padding: 2rem;
   --section-padding: 2.4rem;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111;
+    --fg: #ccc;
+    --heading: #ccc;
+    --rule: #999;
+    --accent: #59b;
+    --accent-hover: #7ad;
+    --on-accent: #111;
+    --on-accent-hover: #000;
+
+    color-scheme: dark;
+  }
 }
 
 @media (max-width: 767px) {

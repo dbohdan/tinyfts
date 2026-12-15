@@ -4,7 +4,7 @@
 
 A very small standalone full-text search HTTP/SCGI server.
 
-![A screenshot of what the unofficial tinyfts search service for the Tcler's Wiki looked like](screenshot.png)
+<img alt="A light-mode screenshot showing a tinyfts search for &quot;uuid&quot; in an offline snapshot of the Tcler's Wiki." src="screenshot-light.png" width="250"> <img alt="The same search in dark mode." src="screenshot-dark.png" width="250">
 
 
 ## Contents
